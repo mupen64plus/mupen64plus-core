@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <locale.h>
 
 #define M64P_CORE_PROTOTYPES 1
 #include "callbacks.h"
@@ -91,6 +92,18 @@ static int is_numeric(const char *string)
     /* I want to find exactly one matched input item: a number with no garbage on the end */
     /* I use sscanf() instead of a custom loop because this routine must handle locales in which the decimal separator is not '.' */
     return (rval == 1);
+}
+
+static int has_decimal(const char *string)
+{
+    const struct lconv *lc = localeconv();
+    if (lc != NULL)
+    {
+        return strstr(string, lc->decimal_point) != NULL;
+    }
+
+    /* ensure we have a safe fallback */
+    return strchr(string, '.') != NULL;
 }
 
 /* This function returns a pointer to the pointer of the requested section
@@ -556,7 +569,7 @@ m64p_error ConfigInit(const char *ConfigDirOverride, const char *DataDirOverride
                 else if (is_numeric(l.value))
                 {
                     /* preserve values as floats if they are written in the config as floats */
-                    if (strchr(l.value, '.'))
+                    if (has_decimal(l.value))
                     {
                         float val_float = (float) strtod(l.value, NULL);
                         ConfigSetDefaultFloat((m64p_handle) current_section, l.name, val_float, lastcomment);
