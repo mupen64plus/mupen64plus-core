@@ -5,7 +5,7 @@ if [[ ${#} -lt 2 ]]; then exit 9; fi
 
 unset ARCH_ARG CC_ARG
 export MAKE_PKG=0 MULTILIB=0
-export ENV_ARGS="$(echo "${*}" | tr [A-Z] [a-z])"
+export ENV_ARGS="$(echo "${*}" | tr '[A-Z]' '[a-z]')"
 
 for ARG in ${ENV_ARGS}; do
 	case "${ARG}" in
@@ -36,8 +36,8 @@ if [[ -z ${CC_ARG} ]]; then exit 7; fi
 export REPO="${PWD##*/}"
 if [[ "${REPO}" == "" ]]; then exit 6; fi
 
-export BIN_OS="$(uname -s | tr [A-Z] [a-z])"
-if [[ ! -z ${MSYSTEM} ]]; then export BIN_OS="msys2-$(echo "${MSYSTEM}" | tr [A-Z] [a-z])"; fi
+export BIN_OS="$(uname -s | tr '[A-Z]' '[a-z]')"
+if [[ ! -z ${MSYSTEM} ]]; then export BIN_OS="msys2-$(echo "${MSYSTEM}" | tr '[A-Z]' '[a-z]')"; fi
 export ENV_NAME="$(uname -s)" LDD="ldd"
 export PIX="PIC" PKG_PATH="usr/local/lib/mupen64plus/"
 if [[ "${REPO}" == *"core"* ]]; then

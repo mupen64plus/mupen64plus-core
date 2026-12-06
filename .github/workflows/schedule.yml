@@ -20,13 +20,13 @@ jobs:
           - cc: Clang
             arch: x86
     name: Linux / ${{ matrix.cc }} ${{ matrix.arch }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     if: github.repository == 'mupen64plus/mupen64plus-core'
     steps:
       - uses: actions/checkout@v7
       - name: Get build dependencies and arrange the environment
         run: |
-          export BUILD_DEPS="libfreetype6-dev libgl1-mesa-dev libglu1-mesa-dev libpng-dev libsdl2-dev libvulkan-dev zlib1g-dev"
+          export BUILD_DEPS="libfreetype-dev libgl1-mesa-dev libglu1-mesa-dev libpng-dev libsdl2-dev libvulkan-dev zlib1g-dev"
           ./.github/workflows/scripts/ci_install_ubuntu_deps.sh ${{ matrix.arch }} ${{ matrix.cc }}
       - name: Build and related stuff, backup binaries
         run: |
@@ -49,19 +49,14 @@ jobs:
         include:
           - cc: GCC
             arch: x64
-            cross: x86_64
-            env: MINGW64
-            gbc: 0
-          - cc: GCC
-            arch: x86
-            cross: i686
-            env: MINGW32
-            gbc: 0
-          - cc: GCC
-            arch: x64
             cross: ucrt-x86_64
             env: UCRT64
-            gbc: 1
+            gbc: 0
+          - cc: Clang
+            arch: x64
+            cross: clang-x86_64
+            env: CLANG64
+            gbc: 0
           - cc: Clang
             arch: x64
             cross: clang-x86_64
@@ -81,13 +76,13 @@ jobs:
           update: true
           install: >-
             git
-            libtool
             make
             mingw-w64-${{ matrix.cross }}-toolchain
             mingw-w64-${{ matrix.cross }}-freetype
             mingw-w64-${{ matrix.cross }}-libpng
             mingw-w64-${{ matrix.cross }}-nasm
             mingw-w64-${{ matrix.cross }}-ntldd
+            mingw-w64-${{ matrix.cross }}-pkgconf
             mingw-w64-${{ matrix.cross }}-SDL2
             mingw-w64-${{ matrix.cross }}-vulkan-headers
             mingw-w64-${{ matrix.cross }}-zlib
@@ -106,6 +101,7 @@ jobs:
         run: |
           ./.github/workflows/scripts/ci_backup_mingw_deps.sh ${{ matrix.env }}
       - name: Upload artifact
+        if: matrix.gbc == '0'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PKG_NAME }}

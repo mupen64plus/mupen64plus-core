@@ -34,7 +34,7 @@ mv ../${REPO}.*.txt .
 echo ""
 
 for HASH in tiger sha256 sha512 blake2; do
-	echo "${HASH}:" | tr [a-z] [A-Z]
+	echo "${HASH}:" | tr '[a-z]' '[A-Z]'
 	cat *.${HASH}.txt
 	echo ""
 done

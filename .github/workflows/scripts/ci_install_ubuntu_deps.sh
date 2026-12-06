@@ -6,7 +6,7 @@ if [[ ${#} -lt 2 ]]; then exit 9; fi
 unset ARCH_DEP CC_DEP
 export BUILD_DEPS_I386="crossbuild-essential-i386 g++${C_GCC_SUFFIX}-i686-linux-gnu gcc${C_GCC_SUFFIX}-i686-linux-gnu"
 export HOTFIX_I386="libatomic1:i386 libgcc-s1:i386 libstdc++6:i386 ${HOTFIX_I386}"
-export ENV_ARGS="$(echo "${*}" | tr [A-Z] [a-z])"
+export ENV_ARGS="$(echo "${*}" | tr '[A-Z]' '[a-z]')"
 
 for ARG in ${ENV_ARGS}; do
 	case "${ARG}" in
