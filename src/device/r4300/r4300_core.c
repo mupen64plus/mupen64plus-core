@@ -50,6 +50,9 @@ void init_r4300(struct r4300_core* r4300, struct memory* mem, struct mi_controll
         NULL;
 #endif
 
+    /* no PC until the CPU runs, even if a previous run left one */
+    *r4300_pc_struct(r4300) = NULL;
+
     r4300->emumode = emumode;
     init_cp0(&r4300->cp0, count_per_op, count_per_op_denom_pot, new_dynarec_hot_state, interrupt_handlers);
     init_cp1(&r4300->cp1, new_dynarec_hot_state);

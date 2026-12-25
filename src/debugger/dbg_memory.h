@@ -38,6 +38,7 @@ void* get_recompiled_addr(struct r4300_core* r4300, uint32_t address, int index)
 int get_num_recompiled(struct r4300_core* r4300, uint32_t address );
 int get_has_recompiled(struct r4300_core* r4300, uint32_t address );
 
+int is_cpu_initialized(struct r4300_core* r4300);
 uint64_t read_memory_64(struct device* dev, uint32_t addr);
 uint64_t read_memory_64_unaligned(struct device* dev, uint32_t addr);
 void write_memory_64(struct device* dev, uint32_t addr, uint64_t value);
