@@ -277,6 +277,17 @@ void init_host_disassembler(void)
 
 #ifdef DBG
 
+/* Memory is accessed through the emulated CPU, which has no PC until it runs.
+ * TLB misses, memory breakpoints and some registers need that PC. */
+int is_cpu_initialized(struct r4300_core* r4300)
+{
+    if (*r4300_pc_struct(r4300) != NULL)
+        return 1;
+
+    DebugMessage(M64MSG_ERROR, "Bug: debugger memory function called, but the CPU is not initialized");
+    return 0;
+}
+
 uint64_t read_memory_64(struct device* dev, uint32_t addr)
 {
     return ((uint64_t)read_memory_32(dev, addr) << 32) | (uint64_t)read_memory_32(dev, addr + 4);
@@ -306,7 +317,7 @@ void write_memory_64_unaligned(struct device* dev, uint32_t addr, uint64_t value
 uint32_t read_memory_32(struct device* dev, uint32_t addr)
 {
     uint32_t value;
-    if (r4300_read_aligned_word(&dev->r4300, addr, &value) == 0)
+    if (!is_cpu_initialized(&dev->r4300) || r4300_read_aligned_word(&dev->r4300, addr, &value) == 0)
         return M64P_MEM_INVALID;
     return value;
 }
@@ -321,7 +332,8 @@ uint32_t read_memory_32_unaligned(struct device* dev, uint32_t addr)
 
 void write_memory_32(struct device* dev, uint32_t addr, uint32_t value)
 {
-    r4300_write_aligned_word(&dev->r4300, addr, value, 0xffffffff);
+    if (is_cpu_initialized(&dev->r4300))
+        r4300_write_aligned_word(&dev->r4300, addr, value, 0xffffffff);
 }
 
 void write_memory_32_unaligned(struct device* dev, uint32_t addr, uint32_t value)
@@ -361,7 +373,8 @@ void write_memory_8(struct device* dev, uint32_t addr, uint8_t value)
     mask = 0xFF << ((3 - (addr & 3)) * 8);
     word = value << ((3 - (addr & 3)) * 8);
     
-    r4300_write_aligned_word(&dev->r4300, addr, word, mask);
+    if (is_cpu_initialized(&dev->r4300))
+        r4300_write_aligned_word(&dev->r4300, addr, word, mask);
 }
 
 uint32_t get_memory_flags(struct device* dev, uint32_t addr)
