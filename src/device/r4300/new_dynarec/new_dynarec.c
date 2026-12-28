@@ -5552,8 +5552,9 @@ static void cop1_assemble(int i,struct regstat *i_regs)
     assert(sl>=0);
     if(copr==31)
     {
+      // Also in memory, where the C functions for conversions read the rounding mode
+      emit_storereg(FSREG,sl);
       if(fs>=0) emit_mov(sl,fs);
-      else emit_storereg(FSREG,sl);
       set_rounding_mode(sl,temp);
     }
   }
